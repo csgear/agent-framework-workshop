@@ -23,3 +23,9 @@ dependencies = [
 
 [tool.uv]
 prerelease = "allow"
+
+[dependency-groups]
+dev = [
+    "debugpy>=1.8.0",
+    "agent-dev-cli",
+]

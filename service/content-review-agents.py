@@ -273,4 +273,13 @@ async def simulate_ticket_processing():
 
 
 if __name__ == "__main__":
-    asyncio.run(simulate_ticket_processing())
+    import sys
+    if "--server" in sys.argv:
+        import os
+        from agent_framework.devui import serve
+        chat_client = asyncio.run(setup_chat_client())
+        workflow = build_workflow(chat_client)
+        port = int(os.environ.get("AGENTDEV_PORT", 8088))
+        serve(entities=[workflow], port=port)
+    else:
+        asyncio.run(simulate_ticket_processing())
