@@ -6,6 +6,7 @@ Common helper functions used across all workshop notebooks.
 
 import os
 from dotenv import load_dotenv
+from agent_framework.azure import AzureOpenAIChatClient
 
 
 def validate_env(required_vars: list[str] | None = None) -> bool:
@@ -48,3 +49,26 @@ def validate_env(required_vars: list[str] | None = None) -> bool:
     else:
         print("✅ Setup validated! All required environment variables are set.")
         return True
+
+
+async def setup_chat_client() -> AzureOpenAIChatClient:
+    """Create and return an initialized AzureOpenAIChatClient."""
+    endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+    api_key = os.getenv("AZURE_OPENAI_KEY")
+    deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT")
+    api_version = os.getenv("AZURE_OPENAI_API_VERSION")
+
+    client = AzureOpenAIChatClient(
+        endpoint=endpoint,
+        api_key=api_key,
+        api_version=api_version,
+        deployment_name=deployment
+    )
+
+    try:
+        await client.get_response(messages="ping")
+        print("Azure OpenAI Chat Client successfully initialized.")
+    except Exception as e:
+        print(f"Connection failed: {e}")
+
+    return client
